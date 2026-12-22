@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1c62b8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>富士山與藍白便利商店｜河口湖駅前 3D 散步</title>
+<meta name="description" content="在瀏覽器裡走進河口湖站前的藍白條紋便利商店，抬頭就是整座富士山。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231257b8'/%3E%3Cpath d='M2 21Q11 17 13 8h6q2 9 11 13z' fill='%23fff'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body class="intro" data-ctl="off">
+<canvas id="c" aria-label="河口湖站前便利商店與富士山的 3D 場景，可用 WASD 或方向鍵行走、拖曳轉動視角"></canvas>
+<div id="fade"></div>
+<div id="load" role="status">載入富士山中</div>
+
+<header id="cap"><strong>河口湖駅前</strong><span>山梨県 富士河口湖町</span><time>正午 12:00</time></header>
+<p id="hint"><span class="k">WASD／方向鍵移動，拖曳轉動視角</span><span class="m">左下移動，滑動畫面轉視角</span></p>
+
+<button id="chip" class="glass"><kbd>E</kbd><b></b></button>
+<div id="toast" class="glass" role="status" aria-live="polite"></div>
+<div id="tip" class="glass" aria-hidden="true"></div>
+<i id="dot" aria-hidden="true"></i>
+
+<div id="joy" aria-hidden="true"><i></i></div>
+<div id="pad">
+  <button data-k="ArrowUp" aria-label="前進"><svg viewBox="0 0 24 24"><path d="M12 6l7 9H5z"/></svg></button>
+  <button data-k="ArrowLeft" aria-label="向左"><svg viewBox="0 0 24 24"><path d="M6 12l9-7v14z"/></svg></button>
+  <button data-k="ArrowDown" aria-label="後退"><svg viewBox="0 0 24 24"><path d="M12 18l7-9H5z"/></svg></button>
+  <button data-k="ArrowRight" aria-label="向右"><svg viewBox="0 0 24 24"><path d="M18 12l-9-7v14z"/></svg></button>
+</div>
+
+<nav id="dock" aria-label="場景控制">
+  <div id="views" class="pop glass">
+    <button data-v="hero">經典機位<small>對街人行道</small></button><button data-v="street">街角<small>斜看富士山</small></button><button data-v="lot">停車場<small>店面側影</small></button><button data-v="vend">自動販賣機<small>店外側邊</small></button><button data-v="door">店門口<small>自動門</small></button><button data-v="aisle">店內<small>中島貨架</small></button><button data-v="cooler">冷藏櫃<small>後牆飲料</small></button><button data-v="counter">結帳櫃檯<small>炸雞與咖啡</small></button>
+  </div>
+  <div id="more" class="pop glass">
+    <div class="row" role="radiogroup" aria-label="移動方式"><span>觸控移動</span><div class="mini"><button role="radio" data-ctlset="joy">搖桿</button><button role="radio" data-ctlset="pad">方向鍵</button><button role="radio" data-ctlset="off">隱藏</button></div></div>
+    <button class="sw" id="amb" aria-pressed="true">環境音與腳步聲</button>
+    <button class="sw" id="hq" aria-pressed="true">高畫質光暈</button>
+    <button id="lock">滑鼠鎖定視角<kbd>F</kbd></button>
+    <button id="shot">拍照存圖</button>
+    <button id="full">全螢幕</button>
+    <button id="hide">隱藏介面<kbd>H</kbd></button>
+    <p>非官方的景點致敬作品。店名、標誌與商品皆為虛構。</p>
+  </div>
+  <div id="bar" class="glass">
+    <div id="seg" role="radiogroup" aria-label="時段">
+      <button role="radio" data-t="dawn"><i style="--g:linear-gradient(#0b1c4d,#34569f 45%,#e0a6b0)"></i>清晨</button><button role="radio" data-t="noon"><i style="--g:linear-gradient(#0f58c4,#58a6ea 60%,#e4f3fb)"></i>正午</button><button role="radio" data-t="dusk"><i style="--g:linear-gradient(#27408f,#c5768f 50%,#ffb877)"></i>黃昏</button><button role="radio" data-t="night"><i style="--g:linear-gradient(#020617,#0b1c48 60%,#2b4478)"></i>夜景</button>
+    </div>
+    <span class="sep"></span>
+    <button class="ic" data-pop="views" aria-expanded="false" aria-label="切換機位" title="切換機位"><svg viewBox="0 0 24 24"><path d="M2 19h20L15.2 7.2h-2.1l-1 1.4-1-1.4H9z" fill="none"/><path d="M7.4 10.2l2 1.6 2.2-1.8 2 1.8 2.6-1.7" fill="none"/></svg></button>
+    <button class="ic tog" id="bell" aria-pressed="true" aria-label="入店音效" title="入店音效 (B)"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.6 2H4.4zM10 21h4M12 3v2" fill="none"/><path class="x" d="M4 4l16 17" fill="none"/></svg></button>
+    <button class="ic" data-pop="more" aria-expanded="false" aria-label="更多設定" title="更多設定"><svg viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9" fill="none"/><circle cx="15" cy="8" r="2.2" fill="none"/><circle cx="9" cy="16" r="2.2" fill="none"/></svg></button>
+  </div>
+</nav>
+<button id="show" class="glass" aria-label="顯示介面">顯示介面</button>
+<script>/*JS*/</script>
+</body>
+</html>
